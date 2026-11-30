@@ -328,7 +328,7 @@ def test_unknown_field(products_api, payload1, payload2):
 
 
 # Step 8: Update (PUT and PATCH) and delete     # Not found and delete:
-# PUT, PATCH and DELETE on an id that doesn't exist each return 404.
+# 6. PUT, PATCH and DELETE on an id that doesn't exist each return 404.
 @pytest.mark.parametrize("payload_put, payload_patch", [
     (
     {"name": "Test Put Product", "price": 1.99, "in_stock": True},  
@@ -336,17 +336,37 @@ def test_unknown_field(products_api, payload1, payload2):
     )
 ])
 def test_put_patch_delete_id_not_exist(products_api, payload_put, payload_patch):
-    product_id = 98
+    product_id = 98     # id doesn't exist
+   
+    # test PUT 
     response_put = replace_product(products_api, product_id, payload_put)
     assert response_put.status == 404, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text()}"
 
+    # test PATCH
     response_patch = update_product(products_api, product_id, payload_put)
     assert response_patch.status == 404, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text()}"
 
+    # test DELETE
     response_delete = delete_product(products_api, product_id)
     assert response_delete.status == 404, f"response_delete.status: {response_delete.status}; response_delete.text(): {response_delete.text()}"
 
 
+# Step 8: Update (PUT and PATCH) and delete     # Not found and delete:
+# 7. Delete a product, check that a GET now returns 404, then delete it again and record the status.
+@pytest.mark.parametrize("original_payload", [
+    {"product_id": 1, "name": "Sauce Labs Backpack", "price": 29.99, "in_stock": True},  
+])
+def test_delete_then_get_then_delete(products_api, original_payload):
+    product_id = original_payload["product_id"]
+    response_delete = delete_product(products_api, product_id)
+    assert response_delete.status == 200, f"response_delete.status: {response_delete.status}; response_delete.text(): {response_delete.text()}"
+
+    response_get = get_product(products_api, product_id)
+    assert response_get.status == 404, f"response_get.status: {response_get.status}; response_get.text(): {response_get.text()}"
+
+    response_delete_2 = delete_product(products_api, product_id)
+    assert response_delete_2.status == 404, f"response_delete_2.status: {response_delete_2.status}; response_delete_2.text(): {response_delete_2.text()}"
+    
 
 
 # #| Duplicate entry: product with same name in one of items in database | 409 COnflict | Same item has already exist |
