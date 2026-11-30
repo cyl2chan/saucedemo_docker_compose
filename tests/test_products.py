@@ -309,6 +309,23 @@ def test_change_only_price(products_api, new_payload, original_payload):
     assert response_patch.status == 200, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
 
 
+# Step 8: Update (PUT and PATCH) and delete     # PATCH, which changes only what you send:
+# 5. Send only an unknown field ({"colour": "red"}), then an empty body {}. Compare with your prediction from Step 1.
+@pytest.mark.parametrize("payload1, payload2", [
+    (
+    {"color": "red"},  
+    {},
+    )
+])
+def test_unknown_field(products_api, payload1, payload2):
+    product_id = 1
+    response_patch = update_product(products_api, product_id, payload1)
+    assert response_patch.status == 400, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
+
+    product_id = 1
+    response_patch = update_product(products_api, product_id, payload2)
+    assert response_patch.status == 400, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
+
 
 # #| Duplicate entry: product with same name in one of items in database | 409 COnflict | Same item has already exist |
 # @pytest.mark.parametrize("duplicate_payload", [
