@@ -237,28 +237,17 @@ def test_send_form_data_reject(products_api):
     ),
 ])
 def test_replace_all_three_fields(products_api, put_payload, original_payload):
-    # 1. get all products
-    response_get = get_products(products_api)
-    products = response_get.json()
-    # 2. find id of that product
     product_id = get_product_id(products_api, original_payload)
-    # def product_id():
-    #     for product in products:
-    #         if product["name"] == "Sauce Labs Backpack":
-    #             return product["id"]
-    
-    # 3. replace that product with new payload
     response_put = replace_product(products_api, product_id, put_payload)
     assert response_put.status == 200, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text()}"
 
-    # 4. Read product back to confirm
     response_get_product = get_product(products_api, product_id)
     product = response_get_product.json()
     assert product["name"] == put_payload["name"]
     assert product["price"] == put_payload["price"]
     assert product["in_stock"] == put_payload["in_stock"]
 
-    # 5. cleanup
+    # cleanup
     response_revert = replace_product(products_api, product_id, original_payload)
     assert response_revert.status == 200, f"response_revert.status: {response_revert.status}; response_revert.text(): {response_revert.text()}"
 
@@ -280,18 +269,23 @@ def test_create_product_then_put(products_api, new_payload, put_payload):
 
     # 2. get product id
     product_id = get_product_id(products_api, new_payload)
-    # response_get = get_products(products_api)
-    # products = response_get.json()
-    # def product_id():
-    #     for product in products:
-    #         if product["name"] == new_payload["name"]:
-    #             return product["id"]
 
     # 3. put with only name and price
     response_put = replace_product(products_api, product_id, put_payload)
     product_in_stock = response_put.json()["in_stock"]
     print("product_in_stock:", product_in_stock)
     assert response_put.status == 200, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text}"
+
+# Step 8: Update (PUT and PATCH) and delete
+# PUT, which replaces the whole product: 
+# 3. PUT without price returns 400.     
+@pytest.mark.parametrize("new_payload", [
+    {"name": "Test Airpod 2", "in_stock": False},   # no price
+])
+def test_without_price_return_400(products_api, new_payload):
+    product_id = 1
+    response_put = replace_product(products_api, product_id, new_payload)
+    assert response_put.status == 400, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text}"
 
 
 # #| Duplicate entry: product with same name in one of items in database | 409 COnflict | Same item has already exist |
