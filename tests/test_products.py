@@ -274,7 +274,7 @@ def test_create_product_then_put(products_api, new_payload, put_payload):
     response_put = replace_product(products_api, product_id, put_payload)
     product_in_stock = response_put.json()["in_stock"]
     print("product_in_stock:", product_in_stock)
-    assert response_put.status == 200, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text}"
+    assert response_put.status == 200, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text()}"
 
 # Step 8: Update (PUT and PATCH) and delete     # PUT, which replaces the whole product: 
 # 3. PUT without price returns 400.     
@@ -284,7 +284,7 @@ def test_create_product_then_put(products_api, new_payload, put_payload):
 def test_without_price_return_400(products_api, new_payload):
     product_id = 1
     response_put = replace_product(products_api, product_id, new_payload)
-    assert response_put.status == 400, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text}"
+    assert response_put.status == 400, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text()}"
 
 
 # Step 8: Update (PUT and PATCH) and delete     # PATCH, which changes only what you send:
@@ -298,7 +298,7 @@ def test_without_price_return_400(products_api, new_payload):
 def test_change_only_price(products_api, new_payload, original_payload):
     product_id = 1
     response_patch = update_product(products_api, product_id, new_payload)
-    assert response_patch.status == 200, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
+    assert response_patch.status == 200, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text()}"
 
     response_get = get_product(products_api, product_id)
     product_new_price = response_get.json()["price"]
@@ -306,7 +306,7 @@ def test_change_only_price(products_api, new_payload, original_payload):
 
     # clean up
     response_patch = update_product(products_api, product_id, original_payload)
-    assert response_patch.status == 200, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
+    assert response_patch.status == 200, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text()}"
 
 
 # Step 8: Update (PUT and PATCH) and delete     # PATCH, which changes only what you send:
@@ -320,11 +320,33 @@ def test_change_only_price(products_api, new_payload, original_payload):
 def test_unknown_field(products_api, payload1, payload2):
     product_id = 1
     response_patch = update_product(products_api, product_id, payload1)
-    assert response_patch.status == 400, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
+    assert response_patch.status == 400, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text()}"
 
     product_id = 1
     response_patch = update_product(products_api, product_id, payload2)
-    assert response_patch.status == 400, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
+    assert response_patch.status == 400, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text()}"
+
+
+# Step 8: Update (PUT and PATCH) and delete     # Not found and delete:
+# PUT, PATCH and DELETE on an id that doesn't exist each return 404.
+@pytest.mark.parametrize("payload_put, payload_patch", [
+    (
+    {"name": "Test Put Product", "price": 1.99, "in_stock": True},  
+    {"price": 299.99},
+    )
+])
+def test_put_patch_delete_id_not_exist(products_api, payload_put, payload_patch):
+    product_id = 98
+    response_put = replace_product(products_api, product_id, payload_put)
+    assert response_put.status == 404, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text()}"
+
+    response_patch = update_product(products_api, product_id, payload_put)
+    assert response_patch.status == 404, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text()}"
+
+    response_delete = delete_product(products_api, product_id)
+    assert response_delete.status == 404, f"response_delete.status: {response_delete.status}; response_delete.text(): {response_delete.text()}"
+
+
 
 
 # #| Duplicate entry: product with same name in one of items in database | 409 COnflict | Same item has already exist |
