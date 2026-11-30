@@ -1,6 +1,6 @@
 from jsonschema import validate
 from schemas import PRODUCT_SCHEMA
-from products_api import create_product, delete_product, get_products, get_product, replace_product, get_product_id
+from products_api import create_product, delete_product, get_products, get_product, replace_product, get_product_id, update_product
 import pytest
 
 # API phase 3 Homework:
@@ -228,8 +228,9 @@ def test_send_form_data_reject(products_api):
             # ('Sauce Labs Bolt T-Shirt', 15.99, TRUE),
             # ('Sauce Labs Fleece Jacket', 49.99, FALSE)
 
-# Step 8: Update (PUT and PATCH) and delete
-# PUT, which replaces the whole product: 1.Replace all three fields and read the product back to confirm.
+
+# Step 8: Update (PUT and PATCH) and delete     # PUT, which replaces the whole product:
+# 1.Replace all three fields and read the product back to confirm.
 @pytest.mark.parametrize("put_payload, original_payload", [
     (
     {"name": "Test Put 1", "price": 5.99, "in_stock": False}, # ('Sauce Labs Backpack', 29.99, TRUE)
@@ -252,8 +253,7 @@ def test_replace_all_three_fields(products_api, put_payload, original_payload):
     assert response_revert.status == 200, f"response_revert.status: {response_revert.status}; response_revert.text(): {response_revert.text()}"
 
 
-# Step 8: Update (PUT and PATCH) and delete
-# PUT, which replaces the whole product: 
+# Step 8: Update (PUT and PATCH) and delete     # PUT, which replaces the whole product: 
 # 2.Create a product with in_stock: False, then PUT it with only name and price. Predict what happens to in_stock, then check. Is that a bug or correct PUT behaviour?
 @pytest.mark.parametrize("new_payload, put_payload", [
     (
@@ -276,8 +276,7 @@ def test_create_product_then_put(products_api, new_payload, put_payload):
     print("product_in_stock:", product_in_stock)
     assert response_put.status == 200, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text}"
 
-# Step 8: Update (PUT and PATCH) and delete
-# PUT, which replaces the whole product: 
+# Step 8: Update (PUT and PATCH) and delete     # PUT, which replaces the whole product: 
 # 3. PUT without price returns 400.     
 @pytest.mark.parametrize("new_payload", [
     {"name": "Test Airpod 2", "in_stock": False},   # no price
@@ -286,6 +285,29 @@ def test_without_price_return_400(products_api, new_payload):
     product_id = 1
     response_put = replace_product(products_api, product_id, new_payload)
     assert response_put.status == 400, f"response_put.status: {response_put.status}; response_put.text(): {response_put.text}"
+
+
+# Step 8: Update (PUT and PATCH) and delete     # PATCH, which changes only what you send:
+# 4. Change only the price. Read the product back and check that every other field is unchanged.
+@pytest.mark.parametrize("new_payload, original_payload", [
+    (
+    {"price": 199.99},  
+    {"price": 29.99},
+    )
+])
+def test_change_only_price(products_api, new_payload, original_payload):
+    product_id = 1
+    response_patch = update_product(products_api, product_id, new_payload)
+    assert response_patch.status == 200, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
+
+    response_get = get_product(products_api, product_id)
+    product_new_price = response_get.json()["price"]
+    assert product_new_price == new_payload["price"], f"product_new_price: {product_new_price}; new_payload['price']: {new_payload['price']}"
+
+    # clean up
+    response_patch = update_product(products_api, product_id, original_payload)
+    assert response_patch.status == 200, f"response_patch.status: {response_patch.status}; response_patch.text(): {response_patch.text}"
+
 
 
 # #| Duplicate entry: product with same name in one of items in database | 409 COnflict | Same item has already exist |
