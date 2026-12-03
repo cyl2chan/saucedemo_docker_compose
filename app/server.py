@@ -167,6 +167,10 @@ def replace_product(product_id):
     data = request.get_json()
     if not data or "name" not in data or "price" not in data:
         return jsonify({"error": "name and price are required"}), 400
+    try:
+        validate(instance=data, schema=CREATE_PRODUCT_SCHEMA)
+    except ValidationError as error:
+        return jsonify({"error": error.message}), 400
 
     conn = get_db()
     cur = conn.cursor()

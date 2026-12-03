@@ -371,11 +371,68 @@ def test_delete_then_get_then_delete(products_api, original_payload):
     # Clean up
     response_post = create_product(products_api, original_payload)
     assert response_post.status == 201, f"response_post.status: {response_post.status}; response_post.text(): {response_post.text()}"
+    # note: this same product readded to database has a new id, which is not the old one
+    # No longer has product with id 1
 
     response_get = get_products(products_api)
     original_payload_id = get_product_id(products_api, original_payload)
     print("original_payload id: ", original_payload_id)
 
+
+# Step 8: Update (PUT and PATCH) and delete     # Not found and delete:
+# 8. Repeat a few of your Step 6 bad inputs with PUT and PATCH. Do the same bugs appear?
+@pytest.fixture
+def original_payload():
+    return {"name": "Sauce Labs Bike Light", "price": 9.99, "in_stock": True}
+
+@pytest.mark.parametrize("bad_payload", [
+    # wrong type of data
+    {"name": "Test Earbuds One", "price": "9.99", "in_stock": True}, #0
+    {"name": "Test Earbuds Two", "price": 9.99, "in_stock": "Yes"},
+    {"name": 999, "price": 9.99, "in_stock": True}, #2
+
+    # missing or empty fields
+    {"name": "", "price": 9.99, "in_stock": True}, 
+    {"name": None, "price": 9.99, "in_stock": True}, #4
+    {},
+
+    # price does not make sense
+    {"name": "Test Headphone One", "price": -9.99, "in_stock": True}, #6
+    {"name": "Test Headphone Two", "price": 9999.99, "in_stock": True}, # 201
+    {"name": "Test Headphone Two.2", "price": 10000, "in_stock": True}, #8
+    {"name": "Test Headphone Three", "price": 0, "in_stock": True},
+    {"name": "Test Headphone Four", "price": "", "in_stock": True}, #10
+    {"name": "Test Headphone Five", "price": None, "in_stock": True},
+    {"name": "Test Headphone Six", "price": "hello", "in_stock": True},#12
+    {"name": "Test Headphone Eight", "price": "$", "in_stock": True},
+
+    # extra field API doesn't know about
+    {"name": "Test Keyboard One", "price": 9.99, "in_stock": True, "made_from": "Canada"}, #14
+    {"name": "Test Keyboard Two", "price": 9.99, "in_stock": True, "manufacture_date": "Nov 18, 2022"},
+    {"name": "Test Keyboard Three", "price": 9.99, "in_stock": True, "color": "red"}, #16
+
+    # too long for database
+    {"name": "Excellent Waterproof Outdoor Hiking Backpack with Adjustable Straps and Multiple Storage Compartments", "price": 9.99, "in_stock": True}, #500
+])
+def test_bad_input_with_put(products_api, bad_payload, original_payload):
+    product_id = 2
+    response = replace_product(products_api, product_id, bad_payload)
+    payload_names = [bad_payload["name"] if "name" in bad_payload else []]
+
+    try: 
+        print("response.status:", response.status)
+        assert response.status == 400, f"product name: {payload_names}"
+        assert response.json()["error"]
+    except: 
+        assert response.status == 200, f"product name: {payload_names}"
+    finally: 
+        # clean up
+        response_clean_up = replace_product(products_api, product_id, original_payload)
+        assert response_clean_up.status == 200, f"product name: {payload_names}"
+
+        assert response_clean_up.json()["name"] == original_payload["name"], f"response_clean_up.json()['name']: {response_clean_up.json()['name']}; original_payload['name']: {original_payload['name']}"
+        assert response_clean_up.json()["price"] == original_payload["price"], f"response_clean_up.json()['price']: {response_clean_up.json()['price']}; original_payload['price']: {original_payload['price']}"
+        assert response_clean_up.json()["in_stock"] == original_payload["in_stock"], f"response_clean_up.json()['in_stock']: {response_clean_up.json()['in_stock']}; original_payload['in_stock']: {original_payload['in_stock']}"
 
 
 # #| Duplicate entry: product with same name in one of items in database | 409 COnflict | Same item has already exist |
