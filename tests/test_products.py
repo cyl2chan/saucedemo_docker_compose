@@ -125,7 +125,7 @@ def test_create_product_missing_field(products_api, payload):
 
 # design my own bad inputs: 
 
-@pytest.mark.parametrize("wrong_type_payload", [
+@pytest.mark.parametrize("bad_payload", [
     # wrong type of data
     {"name": "Test Earbuds One", "price": "9.99", "in_stock": True}, #0
     {"name": "Test Earbuds Two", "price": 9.99, "in_stock": "Yes"},
@@ -151,9 +151,9 @@ def test_create_product_missing_field(products_api, payload):
     {"name": "Test Keyboard Two", "price": 9.99, "in_stock": True, "manufacture_date": "Nov 18, 2022"},
     {"name": "Test Keyboard Three", "price": 9.99, "in_stock": True, "color": "red"}, #16
 ])
-def test_create_product_wrong_type(products_api, wrong_type_payload):
-    response = create_product(products_api, wrong_type_payload)
-    payload_names = [wrong_type_payload["name"] if "name" in wrong_type_payload else []]
+def test_create_product_wrong_type(products_api, bad_payload):
+    response = create_product(products_api, bad_payload)
+    payload_names = [bad_payload["name"] if "name" in bad_payload else []]
 
     try: 
         print("response.status:", response.status)
@@ -165,7 +165,7 @@ def test_create_product_wrong_type(products_api, wrong_type_payload):
         products_list = products_api.get("/api/products")
         products = products_list.json()
 
-        print("payload_names:", payload_names, "; wrong_type_payload:", wrong_type_payload)
+        print("payload_names:", payload_names, "; bad_payload:", bad_payload)
 
         def find_product_id(payload_names):
             payload_ids = [] 
@@ -354,10 +354,11 @@ def test_put_patch_delete_id_not_exist(products_api, payload_put, payload_patch)
 # Step 8: Update (PUT and PATCH) and delete     # Not found and delete:
 # 7. Delete a product, check that a GET now returns 404, then delete it again and record the status.
 @pytest.mark.parametrize("original_payload", [
-    {"product_id": 1, "name": "Sauce Labs Backpack", "price": 29.99, "in_stock": True},  
+    {"id": 1, "name": "Sauce Labs Backpack", "price": 29.99, "in_stock": True},  
 ])
 def test_delete_then_get_then_delete(products_api, original_payload):
-    product_id = original_payload["product_id"]
+    product_id = 1
+    #product_id = original_payload["product_id"]
     response_delete = delete_product(products_api, product_id)
     assert response_delete.status == 200, f"response_delete.status: {response_delete.status}; response_delete.text(): {response_delete.text()}"
 
@@ -367,6 +368,14 @@ def test_delete_then_get_then_delete(products_api, original_payload):
     response_delete_2 = delete_product(products_api, product_id)
     assert response_delete_2.status == 404, f"response_delete_2.status: {response_delete_2.status}; response_delete_2.text(): {response_delete_2.text()}"
     
+    # Clean up
+    response_post = create_product(products_api, original_payload)
+    assert response_post.status == 201, f"response_post.status: {response_post.status}; response_post.text(): {response_post.text()}"
+
+    response_get = get_products(products_api)
+    original_payload_id = get_product_id(products_api, original_payload)
+    print("original_payload id: ", original_payload_id)
+
 
 
 # #| Duplicate entry: product with same name in one of items in database | 409 COnflict | Same item has already exist |
