@@ -151,13 +151,14 @@ def test_create_product_missing_field(products_api, payload):
     {"name": "Test Keyboard Two", "price": 9.99, "in_stock": True, "manufacture_date": "Nov 18, 2022"},
     {"name": "Test Keyboard Three", "price": 9.99, "in_stock": True, "color": "red"}, #16
 ])
-def test_create_product_wrong_type(products_api, bad_payload):
+def test_create_product_bad_input(products_api, bad_payload):
     response = create_product(products_api, bad_payload)
     payload_names = [bad_payload["name"] if "name" in bad_payload else []]
 
     try: 
         print("response.status:", response.status)
-        assert response.status == 400, f"product name: {payload_names}"
+        print("response.text():", response.text())
+        assert response.status == 400, f"product name: {payload_names}; response.headers: {response.headers}; response.text(): {response.text()}"
         assert response.json()["error"]
     except: 
         assert response.status == 201, f"product name: {payload_names}"
