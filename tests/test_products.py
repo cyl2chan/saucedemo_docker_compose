@@ -386,7 +386,7 @@ def test_delete_then_get_then_delete(products_api, original_payload):
 def original_payload():
     return {"name": "Sauce Labs Bike Light", "price": 9.99, "in_stock": True}
 
-@pytest.mark.parametrize("bad_payload", [
+@pytest.mark.parametrize("bad_input_payload", [
     # wrong type of data
     {"name": "Test Earbuds One", "price": "9.99", "in_stock": True}, #0
     {"name": "Test Earbuds Two", "price": 9.99, "in_stock": "Yes"},
@@ -415,10 +415,10 @@ def original_payload():
     # too long for database
     {"name": "Excellent Waterproof Outdoor Hiking Backpack with Adjustable Straps and Multiple Storage Compartments", "price": 9.99, "in_stock": True}, #500
 ])
-def test_bad_input_with_put(products_api, bad_payload, original_payload):
+def test_bad_input_with_put(products_api, bad_input_payload, original_payload):
     product_id = 2
-    response = replace_product(products_api, product_id, bad_payload)
-    payload_names = [bad_payload["name"] if "name" in bad_payload else []]
+    response = replace_product(products_api, product_id, bad_input_payload)
+    payload_names = [bad_input_payload["name"] if "name" in bad_input_payload else []]
 
     try: 
         print("response.status:", response.status)
