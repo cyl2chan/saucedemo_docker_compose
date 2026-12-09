@@ -30,17 +30,17 @@ Step 10: Report the bugs and mark them in your suite
     try:
          validate(instance=data, schema=CREATE_PRODUCT_SCHEMA)
     except ValidationError as error:
-         return jsonify({"error": error.message}), 400
-**Expected:** 400 (or 422) with an error message identifying value of "price" is invalid
+         return jsonify({"error": error.message}), 400  
+**Expected:** 400 (or 422) with an error message identifying value of "price" is invalid  
 **Actual:** 
 - 201 Created. 
 - Body: `{"id":10,"in_stock":true,"name":"Test Earbuds One","price":"9.99"}`. 
 - Headers: `{'server': 'Werkzeug/3.1.9 Python/3.11.18', 'date': 'Fri, 04 Dec 2026 16:52:48 GMT', 'content-type': 'application/json', 'content-length': '67', 'connection': 'close'}`. 
-- The product is stored with price `"9.99"` as a string.
+- The product is stored with price `"9.99"` as a string.  
 **Severity:** 
 - Medium. 
 - Invalid data is persisted, which can break sorting, totals or other numeric logic downstream.
-No crash or security impact, so not high.
+No crash or security impact, so not high.  
 **Test:** `test_create_product_bad_input` (xfail, BUG-1)
 
 ## BUG-2: POST /api/products accepts "Yes" as in_stock
@@ -51,17 +51,17 @@ No crash or security impact, so not high.
     try:
          validate(instance=data, schema=CREATE_PRODUCT_SCHEMA)
     except ValidationError as error:
-         return jsonify({"error": error.message}), 400
-**Expected:** 400 (or 422) with an error message identifying "Yes" is invalid
+         return jsonify({"error": error.message}), 400  
+**Expected:** 400 (or 422) with an error message identifying "Yes" is invalid  
 **Actual:**
 - 201 Created
 - Body: `<!doctype html>`
 - Headers: `{'server': 'Werkzeug/3.1.9 Python/3.11.18', 'date': 'Mon, 07 Dec 2026 14:30:04 GMT', 'content-type': 'text/html; charset=utf-8', 'content-length': '265', 'connection': 'close'}`
-- The product is stored with "Yes" as a string as a in_stock value.
+- The product is stored with "Yes" as a string as a in_stock value.  
 **Severity:**
 - Medium
 - Invalid data is persisted. If "Yes", which is a non-Boolean value, can be stored as a string as a in_stock value, other strings can also be stored as the products' in_stock. ANy logic that filter in_stock will misbehave.
-No crash or security issues, so it's not high. 
+No crash or security issues, so it's not high.   
 **Test:** `test_create_product_bad_input` (xfail, BUG-2)
 
 ## BUG-3: POST /api/products accepts 999 as name
@@ -72,17 +72,17 @@ No crash or security issues, so it's not high.
     try:
          validate(instance=data, schema=CREATE_PRODUCT_SCHEMA)
     except ValidationError as error:
-         return jsonify({"error": error.message}), 400
-**Expected:** 400 (or 422) with an error message identifying 999 is invalid as name
+         return jsonify({"error": error.message}), 400  
+**Expected:** 400 (or 422) with an error message identifying 999 is invalid as name  
 **Actual:**
 - 201 Created
 - Body: (no body)
 - Headers: `{'server': 'Werkzeug/3.1.9 Python/3.11.18', 'date': 'Mon, 07 Dec 2026 14:30:04 GMT', 'content-type': 'application/json', 'content-length': '50', 'connection': 'close'}`
-- The product is stored with 999, which is a number, as name.
+- The product is stored with 999, which is a number, as name.  
 **Severity:**
 - Low
 - Inconsistency of data type. Code that perform string operations will produce error. 
-No crash or security issues, so it's not high. 
+No crash or security issues, so it's not high.  
 **Test:** `test_create_product_bad_input` (xfail, BUG-3)
 
 
