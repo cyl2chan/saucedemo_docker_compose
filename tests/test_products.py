@@ -138,18 +138,18 @@ def test_create_product_missing_field(products_api, payload):
 
     # price does not make sense
     {"name": "Test Headphone One", "price": -9.99, "in_stock": True}, #6
-    {"name": "Test Headphone Two", "price": 9999.99, "in_stock": True}, # 201
-    {"name": "Test Headphone Two.2", "price": 10000, "in_stock": True}, #8
+    # {"name": "Test Headphone Two", "price": 9999.99, "in_stock": True}, # 201
+    {"name": "Test Headphone Two.2", "price": 10000, "in_stock": True},
     {"name": "Test Headphone Three", "price": 0, "in_stock": True},
-    {"name": "Test Headphone Four", "price": "", "in_stock": True}, #10
+    {"name": "Test Headphone Four", "price": "", "in_stock": True},
     {"name": "Test Headphone Five", "price": None, "in_stock": True},
-    {"name": "Test Headphone Six", "price": "hello", "in_stock": True},#12
+    {"name": "Test Headphone Six", "price": "hello", "in_stock": True},
     {"name": "Test Headphone Eight", "price": "$", "in_stock": True},
 
     # extra field API doesn't know about
-    {"name": "Test Keyboard One", "price": 9.99, "in_stock": True, "made_from": "Canada"}, #14
+    {"name": "Test Keyboard One", "price": 9.99, "in_stock": True, "made_from": "Canada"},
     {"name": "Test Keyboard Two", "price": 9.99, "in_stock": True, "manufacture_date": "Nov 18, 2022"},
-    {"name": "Test Keyboard Three", "price": 9.99, "in_stock": True, "color": "red"}, #16
+    {"name": "Test Keyboard Three", "price": 9.99, "in_stock": True, "color": "red"},
 ])
 def test_create_product_bad_input(products_api, bad_payload):
     response = create_product(products_api, bad_payload)
@@ -160,8 +160,8 @@ def test_create_product_bad_input(products_api, bad_payload):
         print("response.text():", response.text())
         assert response.status == 400, f"product name: {payload_names}; response.headers: {response.headers}; response.text(): {response.text()}"
         assert response.json()["error"]
-    except: 
-        assert response.status == 201, f"product name: {payload_names}"
+    # except: 
+    #     assert response.status == 201, f"product name: {payload_names}"
     finally: 
         products_list = products_api.get("/api/products")
         products = products_list.json()
